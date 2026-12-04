@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en" data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Space Ideas Build2</title>
+<style>
+/* ---------- Build2 tokens. Each look redefines the colours only. ---------- */
+:root{
+  /* Look 1: Paper (ink on drawing paper) */
+  --bg:#EFEBE2; --surface:#FFFDF8; --ink:#16181D; --line:#16181D; --muted:#474950; --grid:#16181D12;
+  --accent:#C8401F; --on-accent:#fff; --normal:#DCE6F2; --on-normal:#16181D; --wild:#FFD84D; --on-wild:#16181D;
+  /* Skeleton */
+  --hair:1.5px; --r:2px; --tilt:-1.5deg;
+  --s4:4px; --s8:8px; --s16:16px; --s32:32px; --s48:48px;
+  --ctl:48px; --ctl-main:56px; --col:640px; --side:256px;
+  --fs-1:34px; --fs-2:22px; --fs-3:17px; --fs-4:15px; --t:240ms;
+  --font:-apple-system,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#17181B;--surface:#1F2125;--ink:#ECE9E1;--line:#ECE9E1;--muted:#C2C3C9;--grid:#ECE9E10F;--accent:#FF7A52;--on-accent:#17181B;--normal:#22344D;--on-normal:#ECE9E1}
+}
+:root[data-theme="dark"]{--bg:#17181B;--surface:#1F2125;--ink:#ECE9E1;--line:#ECE9E1;--muted:#C2C3C9;--grid:#ECE9E10F;--accent:#FF7A52;--on-accent:#17181B;--normal:#22344D;--on-normal:#ECE9E1}
+/* Look 2: Blueprint (white lines on blue) */
+[data-look=blue]{--bg:#173F8A;--surface:#1E4DA3;--ink:#fff;--line:#fff;--muted:#E1E9FA;--grid:#ffffff1F;--accent:#fff;--on-accent:#173F8A;--normal:#2A5FC0;--on-normal:#fff;--wild:#FFD84D;--on-wild:#16181D}
+@media (prefers-color-scheme:dark){
+  [data-look=blue]:not([data-theme="light"]){--bg:#153A7D;--surface:#1A4590;--ink:#fff;--line:#fff;--muted:#E1E9FA;--grid:#ffffff1F;--accent:#fff;--on-accent:#153A7D;--normal:#2152A8;--on-normal:#fff}
+}
+[data-look=blue][data-theme="dark"]{--bg:#153A7D;--surface:#1A4590;--ink:#fff;--line:#fff;--muted:#E1E9FA;--grid:#ffffff1F;--accent:#fff;--on-accent:#153A7D;--normal:#2152A8;--on-normal:#fff}
+
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font-family:var(--font);font-size:var(--fs-3);line-height:1.35;color:var(--ink);min-height:100dvh;display:flex;flex-direction:column;background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:16px 16px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible,label.chip:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.vh{position:absolute;opacity:0;width:1px;height:1px}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.lbl{font-size:var(--fs-4);font-weight:600;color:var(--muted)}
+.sub{color:var(--muted);font-size:var(--fs-4)}
+.shell{width:100%;max-width:calc(var(--col) + 2*var(--s16));margin:0 auto;padding:0 var(--s16);background:var(--bg)}
+.group{display:flex;flex-direction:column;gap:var(--s16)}
+.head{display:flex;flex-direction:column;gap:var(--s8)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s16)}
+
+/* Title block, like the corner of a drawing */
+header{position:sticky;top:0;z-index:1}
+header .shell{padding-top:var(--s16)}
+.tb{display:flex;align-items:center;gap:var(--s16);border-bottom:var(--hair) solid var(--line)}
+.tb>*{min-height:var(--ctl);display:flex;align-items:center;gap:var(--s8);background:none;border:0;padding:0;cursor:pointer;font-size:var(--fs-3);font-weight:600}
+.tb .name{font-size:var(--fs-2);font-weight:800;letter-spacing:-.01em;margin-right:auto}
+.tb>*:not(.name){text-decoration:underline;text-underline-offset:3px}
+.sw{width:16px;height:16px;border:var(--hair) solid var(--line);flex:none}
+.sw[data-for=blue]{background:#1F4FA3}.sw[data-for=paper]{background:#F4F1EA}
+
+/* Steps drawn as a measuring line */
+.steps{list-style:none;padding:var(--s16) 0 var(--s8);display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s4)}
+.steps li{display:flex;flex-direction:column;gap:var(--s8);min-height:44px;color:var(--muted);font-size:var(--fs-3);font-weight:600;line-height:1.2}
+.steps li::before{content:"";height:12px;border:var(--hair) solid var(--line)}
+.steps .done{color:var(--ink)}.steps .done::before{background:var(--ink)}
+.steps .now{color:var(--ink);font-weight:800}.steps .now::before{background:linear-gradient(to right,var(--accent) var(--fill,100%),transparent var(--fill,100%))}
+.steps li>*{white-space:nowrap}.steps i{font-style:normal}
+@media (max-width:699px){.steps i{display:none}}
+.steps small{display:block;font-size:var(--fs-4);font-weight:600;margin-top:var(--s4)}
+.steps button{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.steps button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+main{flex:1;display:flex}
+.body{padding-top:var(--s16);padding-bottom:var(--s32);display:flex;flex-direction:column;gap:var(--s32);animation:in var(--t) ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{font-size:var(--fs-1);font-weight:800;line-height:1.1;letter-spacing:-.01em;outline:0}
+h2{font-size:var(--fs-3);font-weight:800}
+.title{font-size:var(--fs-2);font-weight:800;line-height:1.2}
+
+.box,.btn,.chip,.field{border:var(--hair) solid var(--line);border-radius:var(--r);background:var(--surface)}
+.btn,.chip{cursor:pointer;transition:transform var(--t)}
+.btn:active,.chip:active{transform:translateY(2px)}
+.btn{min-height:var(--ctl-main);padding:0 var(--s16);font-weight:800}
+.btn.main{background:var(--accent);color:var(--on-accent)}
+.btn[disabled],.chip[disabled]{opacity:.5;cursor:not-allowed}
+.chip{min-height:var(--ctl);padding:var(--s8) var(--s16);display:flex;align-items:center;gap:var(--s8);font-weight:600;text-align:left;line-height:1.2}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip[aria-pressed=true] .sub{color:inherit}
+.chip.firm{flex-direction:column;align-items:flex-start;gap:var(--s4)}
+.chip img{width:32px;height:32px;object-fit:cover}
+.field{height:var(--ctl);width:100%;padding:0 var(--s16)}
+.field::placeholder{color:var(--muted)}
+.link{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font-size:var(--fs-4);min-height:44px;cursor:pointer;text-align:left;align-self:flex-start}
+.links{display:flex;gap:var(--s32);flex-wrap:wrap}
+
+.wait{display:flex;align-items:center;gap:var(--s16)}
+.wait::before{content:"";width:var(--s48);height:8px;background:var(--accent);animation:pulse 700ms ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.25}}
+
+.pair{display:grid;gap:var(--s16)}
+.idea{text-align:left;padding:var(--s16);display:flex;flex-direction:column;gap:var(--s8);align-items:flex-start;cursor:pointer}
+.idea.n{background:var(--normal);color:var(--on-normal)}
+.idea.w{background:var(--wild);color:var(--on-wild);border-color:var(--on-wild);transform:rotate(var(--tilt))}
+.idea[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.idea .lbl,.picked .lbl{color:inherit;font-weight:800}
+.conflict{font-weight:700}
+.picked{padding:var(--s16);display:flex;flex-direction:column;gap:var(--s4)}
+.box.weak{border-style:dashed;align-self:stretch}
+.sofar div{padding:var(--s8) 0;border-top:var(--hair) solid var(--grid);display:flex;flex-direction:column;gap:var(--s4)}
+.picked.n{background:var(--normal);color:var(--on-normal)}.picked.w{background:var(--wild);color:var(--on-wild);border-color:var(--on-wild)}
+
+.checks{display:grid;gap:var(--s16)}
+.check{padding:var(--s16);display:flex;flex-direction:column;gap:var(--s8);align-self:start}
+.fold{display:block}
+.fold summary{display:grid;grid-template-columns:1fr auto;align-items:center;cursor:pointer;list-style:none;min-height:44px}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"+";font-size:var(--fs-2);font-weight:700}
+.fold[open] summary::after{content:"–"}
+.fold[open] summary{margin-bottom:var(--s8)}
+.rows{list-style:none;padding:0;display:flex;flex-direction:column}
+.rows li{display:grid;grid-template-columns:88px 1fr;gap:var(--s8);padding:var(--s8) 0;border-top:var(--hair) solid var(--grid);align-items:baseline}
+.rows .best{font-weight:700}
+.rows .best .lbl::before{content:"● ";color:var(--accent)}
+.claims{list-style:none;padding:0;display:grid;gap:var(--s8)}
+.claims li{padding:var(--s8);display:flex;flex-direction:column;gap:var(--s4);align-items:flex-start;border-radius:var(--r)}
+.fact{border:var(--hair) solid var(--ink)}
+.guess{border:var(--hair) dashed var(--ink);font-style:italic}
+.claims b{font-family:var(--mono);font-style:normal;font-size:var(--fs-4);letter-spacing:.06em;padding:0 var(--s8);border:var(--hair) solid var(--ink)}
+.fact b{background:var(--ink);color:var(--bg)}
+.claims .sub{font-style:normal}
+
+.better{padding:var(--s16);display:flex;flex-direction:column;gap:var(--s8);border-left:8px solid var(--accent)}
+.better ol{padding-left:var(--s32);display:flex;flex-direction:column;gap:var(--s4)}
+.how{padding:var(--s16) var(--s16) var(--s16) var(--s48);display:flex;flex-direction:column;gap:var(--s8)}
+
+/* Picture path */
+.row{display:grid;grid-template-columns:var(--ctl) 1fr;column-gap:var(--s16);padding:var(--s16);align-items:start;cursor:text}
+.letter{width:var(--ctl);height:var(--ctl);display:grid;place-items:center;font-family:var(--mono);font-size:var(--fs-2);font-weight:800;border:var(--hair) solid var(--line)}
+.row .sub b{color:var(--ink)}
+.plain{border:0;background:none;padding:0;width:100%;resize:none;field-sizing:content;line-height:1.35;display:block;outline-offset:1px}
+.work{padding:var(--s16)}
+.work summary{font-weight:800;cursor:pointer;line-height:44px}
+.work.done{padding:0;border:0;background:none}
+.work.done summary{font-size:var(--fs-4)}
+.line{list-style:none;padding:0;margin-top:var(--s8)}
+.stop{display:grid;grid-template-columns:var(--s32) 1fr;column-gap:var(--s16);padding-bottom:var(--s16);position:relative;color:var(--muted)}
+.stop:last-child{padding-bottom:0}
+.stop:not(:last-child)::after{content:"";position:absolute;left:15px;top:var(--s32);bottom:0;border-left:var(--hair) solid var(--line)}
+.dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-size:var(--fs-4);font-weight:800;background:var(--surface);border:var(--hair) solid var(--line);position:relative;z-index:1}
+.stop b{display:block;line-height:var(--s32)}
+.time{font-family:var(--mono);font-size:var(--fs-4)}
+.stop[data-state=live]{color:var(--ink)}
+.stop[data-state=live] .dot{background:var(--accent);color:var(--on-accent);animation:beat 1s ease-in-out infinite alternate}
+@keyframes beat{to{transform:scale(1.15)}}
+.stop[data-state=done] .dot{background:var(--muted);border-color:var(--muted);color:var(--bg)}
+.pic{display:flex;flex-direction:column;gap:var(--s8)}
+.pic svg,.pic img{width:100%;aspect-ratio:8/5;object-fit:cover;border:var(--hair) solid var(--line);display:block}
+.reveal{animation:reveal 300ms ease-out}
+@keyframes reveal{from{opacity:0;transform:scale(.94)}}
+.paper{--ink:#111;--bg:#fff;--surface:#f1f1f1;--muted:#555;--line:#111;--grid:#1111;--accent:#C8401F;--normal:#DCE6F2;background:#fff;color:#111;padding:var(--s16);display:flex;flex-direction:column;gap:var(--s16)}
+.paper ol{padding-left:var(--s32);display:flex;flex-direction:column;gap:var(--s4)}
+
+footer{position:sticky;bottom:0}
+footer .shell{border-top:var(--hair) solid var(--line)}
+.foot{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--s16);padding-top:var(--s16);padding-bottom:var(--s16)}
+dialog{margin:auto;width:min(960px,calc(100% - 2*var(--s16)));max-height:calc(100% - 2*var(--s16));padding:var(--s16);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog ul{padding-left:var(--s16);display:flex;flex-direction:column;gap:var(--s8)}
+.cmp{display:grid;gap:var(--s16)}
+.cmp>div{display:flex;flex-direction:column;gap:var(--s8)}
+.hist{list-style:none;padding:0!important}
+.hist .chip{width:100%}
+
+@media (min-width:700px){
+  .body{padding-top:var(--s32)}
+  .pair,.checks,.claims{grid-template-columns:1fr 1fr}
+  .wide{grid-column:1/-1}
+  .cmp{grid-template-columns:1fr 1fr 1fr}
+}
+@media print{header,footer,.body>.head,.work,.tabs{display:none!important}body{background:#fff}.paper{border:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="shell">
+  <div class="tb">
+    <button class="name" data-home>Space Ideas</button>
+    <button data-sofar>So far</button>
+    <button id="look" data-toggle-look></button>
+  </div>
+  <ol class="steps" id="steps" aria-label="Steps"></ol>
+</div></header>
+<main><div class="shell">
+  <div class="body" id="view"></div>
+</div></main>
+<footer><div class="shell"><div class="foot" id="foot"></div></div></footer>
+<dialog class="box" id="dlg"></dialog>
+
+<script>
+/* ---------- Mock data (hand-written, library example) ---------- */
+const KINDS=["Library","School","Café","Park","Home"];
+const QUESTIONS=[ // Member A
+  {q:"Who uses this place?",chips:["Students","Families","Older people","Solo workers"]},
+  {q:"What annoys them about it?",chips:["Too noisy","No seats","Easy to get lost","Closes early"]},
+  {q:"What must stay the same?",chips:["The books","Free to enter","Quiet corners","The old building"]}];
+const FIRM="Sample firm: a mid-size studio that designs public buildings";
+const I=(t,nw,firm,facts,guesses,better)=>({t,nw,firm,facts,guesses,better});
+const IDEAS={
+ change:[ // Member B
+  {n:I("Move the quiet desks to the top floor, far from the noisy entrance.",
+     ["Not very new","Many libraries already put quiet space upstairs."],["Easy fit","This is everyday work for the firm."],
+     ["Noise is loudest near entrances.","Upper floors get fewer passers-by."],["Students will climb the stairs for quiet.","The top floor is strong enough for more desks."],
+     ["The quiet climb","Each floor is a little quieter than the one below, and the floor colour shows how quiet it is.",["Ground floor: talk freely.","Middle floor: low voices.","Top floor: silent desks with the best view."]]),
+   w:I("Put the bookshelves on wheels, so the library can change shape every day.",
+     ["Partly new","Shelves on wheels exist. Reshaping the whole room daily is rare."],["Fits with a partner","The firm would need a furniture maker to build safe rolling shelves."],
+     ["Rolling shelves are already sold for libraries.","Full shelves are very heavy."],["Staff will have time to move shelves each day.","Visitors will still find books when shelves move."],
+     ["Three rooms in one","Shelves roll along floor tracks into three set layouts, and a lit sign shows today's layout.",["Morning: shelves open wide for story time.","Afternoon: shelves form quiet study bays.","Evening: shelves park at the walls for events."]])},
+  {n:I("Swap the big front desk for small help points around the building.",
+     ["Not very new","Shops and some libraries already do this."],["Easy fit","Needs layout work only."],
+     ["A single desk creates queues at busy times.","Small desks cost less to build."],["Staff will like walking around.","Visitors will spot the help points."],
+     ["Help where you are","Each help point is a bright yellow post, so you can see one from anywhere.",["Three posts on each floor.","Staff move between them.","Press a button if no one is there."]]),
+   w:I("Turn the roof into a reading garden, with books kept in weatherproof boxes.",
+     ["Partly new","Roof gardens exist. Outdoor book storage on a roof is unusual."],["Needs new skills","The firm would have to learn roof planting, or hire a landscape team."],
+     ["Some libraries already have roof terraces.","Paper is damaged by damp."],["The roof can carry soil and people.","People will go up in poor weather."],
+     ["The sky shelf","A covered roof room opens onto a garden; books stay dry inside and readers take them out.",["Glass room holds the books.","Garden seats sit under a canopy.","A lift makes it open to everyone."]])}],
+ conflict:[ // Member C
+  {c:"We want lively group space, but that hurts quiet.",
+   n:I("Add glass study rooms, so groups can talk without the sound spreading.",
+     ["Not very new","Common in new libraries and offices."],["Easy fit","Standard work for the firm."],
+     ["Glass rooms are widely used for group study.","Closed rooms need their own fresh air supply."],["Enough rooms can fit on the floor.","Groups will book rooms instead of using tables."],
+     ["Rooms that fold away","Glass walls slide open, so empty group rooms become part of the main hall.",["Walls closed: a private group room.","Walls open: extra open seating.","A light shows if a room is free."]]),
+   w:I("Make noise follow the clock: loud hours and silent hours, shown by the colour of the lights.",
+     ["New","We found no library that runs fully on timed noise zones."],["Fits with a partner","Needs a lighting company for the colour system."],
+     ["Coloured light is already used for signs in public buildings.","Libraries are busiest after school."],["People will learn what the colours mean.","Visitors will plan their visit around the hours."],
+     ["The library that changes mood","Warm light means talk, cool light means quiet, and one small room always stays silent.",["A clock at the door shows today's hours.","Lights fade slowly so nobody is surprised.","One silent room is open at all times."]])},
+  {c:"We want longer opening hours, but that costs more staff.",
+   n:I("Open a small self-service room at night, with card entry.",
+     ["Not very new","Some libraries already open without staff at set hours."],["Easy fit","Needs a door system and cameras."],
+     ["Card entry systems are widely sold.","Night staff are a large running cost."],["Night users will treat the room well.","Enough people want to come at night."],
+     ["The night room","One bright room by the street stays open late, with its own door and the most-wanted books.",["Tap your card to enter.","Borrow at a self-service screen.","The rest of the building stays locked."]]),
+   w:I("Copy the 24-hour laundromat: a lobby that never closes, with book lockers.",
+     ["Partly new","Book lockers exist. A never-closing library lobby is rare."],["Fits with a partner","A locker supplier would be needed."],
+     ["Parcel lockers are common in cities.","Laundromats run with no staff on site."],["The lobby will feel safe at 3am.","People will order books ahead of time."],
+     ["The always-open porch","A glass porch with lockers, seats and light: order a book by day, pick it up any time.",["Order on your phone.","Get a locker code.","Sit and read in the porch if you like."]])}]};
+const PLAIN=["Add more seating.","Add a café.","Improve the Wi-Fi.","Use more natural light."];
+const PIC=(()=>{const C=["var(--normal)","var(--wild)","var(--accent)"],st=`stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`,th=st.replace("2.5","1.5");
+  const shelf=(x,y,w,h,k)=>{let o=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="var(--surface)" ${st}/>`;const rh=h/3,bw=w/7;
+    for(let r=0;r<3;r++){const by=y+rh*(r+1);for(let i=0;i<5;i++){const bh=rh*(.5+((i*7+r*3+k)%4)*.1);o+=`<rect x="${x+4+i*bw*1.2}" y="${by-bh}" width="${bw}" height="${bh}" fill="${C[(i+r+k)%3]}" ${th}/>`}o+=`<path d="M${x} ${by}h${w}" ${st}/>`}
+    return o+`<circle cx="${x+w*.2}" cy="${y+h+4}" r="4" fill="currentColor"/><circle cx="${x+w*.8}" cy="${y+h+4}" r="4" fill="currentColor"/>`};
+  const win=x=>`<path d="M${x} 104V56a17 17 0 0 1 34 0v48z" fill="var(--normal)" ${st}/>`;
+  return `<svg viewBox="0 0 320 200" role="img" aria-label="Sample drawing: a library with three bookshelves on wheels, rolling along tracks in the floor"><rect width="320" height="200" fill="var(--surface)"/><rect width="320" height="118" fill="var(--bg)"/>${win(28)}${win(258)}
+  <path d="M80 0v22M240 0v22" ${st}/><path d="M70 32a10 10 0 0 1 20 0zM230 32a10 10 0 0 1 20 0z" fill="var(--accent)" ${st}/>
+  <rect x="124" y="22" width="72" height="26" rx="4" fill="var(--surface)" ${st}/><rect x="132" y="29" width="14" height="12" rx="2" fill="none" ${th}/><rect x="153" y="29" width="14" height="12" rx="2" fill="var(--accent)" ${th}/><rect x="174" y="29" width="14" height="12" rx="2" fill="none" ${th}/>
+  <path d="M0 118h320" ${st}/><path d="M60 200 130 118M160 200V118M260 200 190 118" fill="none" stroke-dasharray="5 5" ${th}/>
+  <ellipse cx="262" cy="184" rx="46" ry="9" fill="var(--accent)" ${st}/><circle cx="284" cy="170" r="12" fill="var(--wild)" ${st}/>
+  ${shelf(134,70,52,58,1)}<path d="M118 88h8M112 99h14M118 110h8" ${st}/>${shelf(214,84,58,64,2)}${shelf(22,88,74,82,0)}</svg>`})();
+const FIRMS=[["Northlight Studio","Small studio. Homes and shops."],["Harbour & Finch","Large practice. Public buildings."],["Fieldwork","Landscape team. Parks and squares."]]; // made-up sample firms
+// Extra check data per idea: routes [adapt, partner, learn] for ideas a firm cannot do alone, plus what the better version kept and changed
+const X={change:[
+ {n:{kept:"Quiet space far from the door.",changed:"Every floor now has its own noise level."},
+  w:{routes:["Use fixed floor tracks, not free wheels.","Team up with a furniture maker.","Train one person in moving systems."],best:1,kept:"Shelves that move.",changed:"Three set layouts, so nobody gets lost."}},
+ {n:{kept:"Help spread around the building.",changed:"Bright posts, so help is easy to spot."},
+  w:{routes:["Start with a covered terrace, not a full garden.","Bring in a landscape team.","Learn roof planting on a small project first."],best:2,kept:"Reading on the roof.",changed:"Books stay in a dry glass room."}}],
+ conflict:[
+ {n:{kept:"Glass rooms for groups.",changed:"Walls slide open when rooms are empty."},
+  w:{routes:["Try it in one room before the whole building.","Work with a lighting company.","Learn how to program coloured lights."],best:1,kept:"Noise that follows the clock.",changed:"One room stays silent all day."}},
+ {n:{kept:"A self-service room at night.",changed:"Its own street door; the rest stays locked."},
+  w:{routes:["Open the lobby late, not all night, at first.","Use a locker supplier's system.","Learn how unstaffed buildings stay safe."],best:1,kept:"A lobby that never closes.",changed:"A lit glass porch with seats, so it feels safe."}}]};
+// A second fix per idea, for "Show another fix": [which guess the main fix answers, the other fix]
+const ALT={change:[
+ {n:[0,{g:1,t:"Light desks first",x:"Use light folding desks upstairs, so the floor carries less.",st:["Folding desks, not heavy tables.","Heavy books stay downstairs.","Test the floor before adding more."]}],
+  w:[1,{g:0,t:"The shelf train",x:"Shelves link together, so one person moves a whole row in one push.",st:["Shelves clip together in rows.","One handle moves the row.","Two layouts a day, not ten."]}]},
+ {n:[1,{g:0,t:"Home base",x:"Each helper keeps one home post and swaps every hour, so nobody walks all day.",st:["One helper per floor.","Swap posts each hour.","A stool at every post."]}],
+  w:[1,{g:0,t:"Pots, not soil",x:"Use light planters on a deck, so the roof carries far less weight.",st:["Planters on a light deck.","Seats along the strong edges.","An engineer checks the roof first."]}]}],
+ conflict:[
+ {n:[0,{g:1,t:"Walk-in rooms",x:"No booking. A light shows a free room and groups just walk in.",st:["Green light means free.","Sit down and it turns red.","After an hour the light blinks."]}],
+  w:[1,{g:0,t:"Say it twice",x:"Each colour comes with one picture sign, so nobody has to learn a code.",st:["A talking face for loud hours.","A finger on lips for quiet hours.","Signs at every door."]}]},
+ {n:[0,{g:1,t:"Try it on Fridays",x:"Open late one night a week first, and count who comes.",st:["Fridays until midnight.","Count visitors for a month.","Add nights if it fills up."]}],
+  w:[0,{g:1,t:"The surprise shelf",x:"Some lockers hold a mystery book, so you can come without ordering.",st:["Half the lockers are pre-ordered.","Half hold a surprise pick.","Take one, return it any time."]}]}]};
+const STEPS=["Ask","Ideas","Check","Better","Build"],TITLES={2:"Ideas for your library",3:"Let's check it",4:"Make it stronger"};
+const BRIEF=[["B","Builder","Who is drawing"],["U","Users","Who it is for"],["I","Idea","What we want"],["L","Limits","The rules"],["D","Deliver","What comes back"]];
+const STOPS=[["Read the brief",1200],["Draw the picture",4500],["Check the picture",1800],["Build the sheet",900]]; // pretend times, in ms
+const FAIL=new URLSearchParams(location.search).has("fail"); // add ?fail to the address to see the error state once
+
+/* ---------- State and helpers ---------- */
+const s={fix:0,use:true,chose:false,screen:0,kind:"Library",firm:0,photo:null,q:0,answers:[[],[],[]],typed:["","",""],method:"change",round:{change:0,conflict:0},pick:null,own:"",seen:[],brief:[],tab:"pic",busy:false,err:false,failed:false};
+const $=id=>document.getElementById(id),esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cur=m=>s.round[m]%IDEAS[m].length,round=()=>IDEAS[s.method][cur(s.method)];
+const ans=i=>[...s.answers[i],s.typed[i].trim()].filter(Boolean),firm=()=>FIRMS[s.firm][0];
+const kindOf=()=>s.pick==="own"?"own":s.pick[2];
+const MNAME={change:"Change it",conflict:"Fix a conflict"};
+function picked(){
+  if(s.pick==="own")return I(s.own,["Not checked yet","This sample cannot check ideas you type. The real tool will."],["Not checked yet","The real tool will compare it with the firm."],
+    ["You wrote this idea yourself."],["Everything else about it is still a guess."],["Your idea, sharper","The real tool will keep what is new in your idea and fix its weak spots.",["It keeps your main point.","It adds what was missing.","It shows how people would use it."]]);
+  const [m,r,k]=s.pick;return IDEAS[m][r][k]}
+function extra(){if(s.pick==="own")return{kept:"Your main point.",changed:"The real tool will fill the gaps."};const [m,r,k]=s.pick;return X[m][r][k]}
+function fixes(){const b=picked().better;if(s.pick==="own")return[{g:0,t:b[0],x:b[1],st:b[2]}];const [m,r,k]=s.pick,a=ALT[m][r][k];return[{g:a[0],t:b[0],x:b[1],st:b[2]},a[1]]}
+const fixNow=()=>{const F=fixes();return F[s.fix%F.length]};
+function chosen(){const f=fixNow();return s.use?{t:f.t,x:f.x,st:f.st}:{t:"Your idea",x:picked().t,st:null}}
+const sofarRows=()=>[["Place",`Public ${s.kind.toLowerCase()}`],["Firm",`${firm()} (sample)`],...QUESTIONS.map((q,i)=>[q.q,ans(i).join(", ")]),["Picked idea",s.pick?picked().t:""]].filter(x=>x[1]);
+function copy(txt,b){(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>b.textContent="Copied ✓",()=>b.textContent="Could not copy")}
+function log(){
+  const L=["Space Ideas run log (sample data)",new Date().toLocaleString(),"",`Place: ${s.kind}`,`Firm: ${firm()} (sample)`,...QUESTIONS.map((q,i)=>`${q.q} ${ans(i).join(", ")||"(no answer)"}`),"","Ideas shown:"];
+  s.seen.forEach(([m,r])=>L.push(`- ${MNAME[m]}, normal: ${IDEAS[m][r].n.t}`,`- ${MNAME[m]}, wild: ${IDEAS[m][r].w.t}`));
+  if(s.pick){const p=picked(),e=extra();L.push("",`Picked: ${p.t}`,`Is it new? ${p.nw.join(". ")}`,`Would it suit ${firm()}? ${p.firm.join(". ")}`);
+    if(e.routes)["Adapt","Partner","Learn"].forEach((n,i)=>L.push(`  ${n}: ${e.routes[i]}${i===e.best?" (best)":""}`));
+    L.push(...p.facts.map(f=>`Fact: ${f}`),...p.guesses.map(g=>`Guess: ${g}`));
+    if(s.screen>=4){const f=fixNow();L.push("",`Weak spot: ${p.guesses[f.g]||p.guesses[0]}`,`Fix offered: ${f.t}. ${f.x}`);if(s.chose)L.push(`Choice: ${s.use?"used the fix":"kept own idea"}`)}}
+  return L.join("\n")}
+function buildBrief(){const p=picked(),f=fixNow(),j=i=>ans(i).join(", ").toLowerCase();
+  s.brief=["You are an architect's illustrator. You draw clear, friendly pictures of real places.",
+   `For ${firm()}. Used by: ${j(0)||"everyone"}. Their problem: ${j(1)||"not said"}. ${s.photo?"Start from the photo they added.":"No photo was added, so imagine a typical one."}`,
+   `Show this idea in a ${s.kind.toLowerCase()}: ${p.t}${s.use?` With this fix: ${f.t}. ${f.x}`:""}`,
+   `Keep ${j(2)||"what people love about the place"}. Keep the building easy to recognise. No words in the picture. No faces.`,
+   "One picture of the place with the idea built in. Then a one-page sheet: the idea, how it works, and what is fact or guess."]}
+const BACK=`<button class="link" data-back>← Back</button>`;
+const claims=p=>`<ul class="claims">${p.facts.map(f=>`<li class="fact"><b>✓ FACT</b>${f}<span class="sub">Source: sample, no link yet</span></li>`).join("")}${p.guesses.map(g=>`<li class="guess"><b>? GUESS</b>${g}<span class="sub">No source yet</span></li>`).join("")}</ul>`;
+
+/* ---------- Screens ---------- */
+const V=[
+()=>[`<h1 tabindex="-1">Get fresh ideas for any building or space.</h1>
+ <div class="group"><h2 id="k">Pick a place</h2><div class="grid2" role="group" aria-labelledby="k">
+  <button class="chip" aria-pressed="true">Library</button>
+  <label class="chip">${s.photo?`<img src="${s.photo}" alt="">Photo added`:"Add a photo"}<input type="file" accept="image/*" id="file" class="vh"></label>
+  <button class="chip" disabled>School <span class="sub">soon</span></button><button class="chip" disabled>Park <span class="sub">soon</span></button></div></div>
+ <div class="group"><h2 id="f">Pick a firm to check ideas against</h2><div class="head" role="group" aria-labelledby="f">
+  ${FIRMS.map((x,i)=>`<button class="chip firm" data-firm="${i}" aria-pressed="${s.firm===i}"><b>${x[0]}</b><span class="sub">${x[1]} Sample firm.</span></button>`).join("")}</div></div>`,
+ `<button class="btn main" data-begin>Begin</button>`],
+
+()=>{const Q=QUESTIONS[s.q],last=s.q===QUESTIONS.length-1;return[
+ `<div class="head">${BACK}<h1 tabindex="-1">${Q.q}</h1><p class="sub">Tap any that fit, or write your own.</p></div>
+ <div class="group"><div class="grid2">${Q.chips.map(c=>`<button class="chip" data-ans="${c}" aria-pressed="${s.answers[s.q].includes(c)}">${c}</button>`).join("")}</div>
+ <input class="field" id="typed" placeholder="Something else…" aria-label="Your own answer" value="${esc(s.typed[s.q])}"></div>`,
+ `<button class="btn main" data-next>${last?"Make ideas":"Next"}</button>`]},
+
+()=>{const R=round(),r=cur(s.method),on=k=>Array.isArray(s.pick)&&s.pick.join()===[s.method,r,k].join();
+ if(!s.seen.some(x=>x.join()===[s.method,r].join()))s.seen.push([s.method,r]);
+ const earlier=s.seen.length-1;return[
+ `<div class="head">${BACK}<h1 tabindex="-1">${TITLES[2]}</h1></div>
+ <div class="group"><div class="grid2" role="group" aria-label="How to make ideas">
+  <button class="chip" data-method="change" aria-pressed="${s.method==="change"}">Change it</button>
+  <button class="chip" data-method="conflict" aria-pressed="${s.method==="conflict"}">Fix a conflict</button></div>
+ ${R.c?`<p class="conflict">${R.c} How do we get both?</p>`:`<p class="sub">Tap the idea you like best.</p>`}
+ <div class="pair">
+  <button class="box idea n" data-pick="n" aria-pressed="${on("n")}"><span class="lbl">Normal${on("n")?" · Picked ✓":""}</span>${R.n.t}</button>
+  <button class="box idea w" data-pick="w" aria-pressed="${on("w")}"><span class="lbl">Wild${on("w")?" · Picked ✓":""}</span>${R.w.t}</button></div></div>
+ <div class="group"><input class="field" id="own" placeholder="Or type your own idea" aria-label="Your own idea" value="${esc(s.own)}">
+ <div class="links">${earlier?`<button class="link" data-history>Earlier ideas (${earlier})</button>`:""}<button class="link" data-compare>Compare the two ways</button></div></div>`,
+ `<button class="btn" data-more>More ideas</button><button class="btn main" data-check id="check" ${s.pick?"":"disabled"}>Check this idea</button>`]},
+
+()=>{const p=picked(),k=kindOf(),e=extra(),easy=p.firm[0]==="Easy fit";return[
+ `<div class="head">${BACK}<h1 tabindex="-1">${TITLES[3]}</h1><p class="box picked ${k}">${esc(p.t)}</p></div>
+ <div class="checks">
+  <details class="box check fold"><summary><span class="head" style="gap:var(--s4)"><span class="lbl">Is it new?</span><b>${p.nw[0]}</b></span></summary><p>${p.nw[1]}</p></details>
+  <section class="box check"><span class="lbl">Would it suit ${firm()}?</span>
+   ${e.routes?`<b>Not on their own, but there are three ways in</b><ul class="rows">${["Adapt","Partner","Learn"].map((n,i)=>`<li class="${i===e.best?"best":""}"><span class="lbl">${n}</span>${e.routes[i]}</li>`).join("")}</ul>`
+    :`<b>${easy?"Yes":p.firm[0]}</b><p>${p.firm[1]}</p>`}</section>
+  <section class="box check wide"><h2>Fact or guess?</h2>${claims(p)}</section>
+ </div>`,
+ `<button class="btn main" data-better>Make it better</button>`]},
+
+()=>{const p=picked(),k=kindOf(),F=fixes(),f=fixNow();return[
+ `<div class="head">${BACK}<h1 tabindex="-1">Make it stronger</h1></div>
+ <div class="group">
+  <div class="box picked ${k}"><span class="lbl">Your idea</span><p>${esc(p.t)}</p></div>
+  <div class="box check weak"><span class="lbl">Weak spot</span><p>${p.guesses[f.g]||p.guesses[0]}</p></div>
+  <section class="box better"><span class="lbl">One fix</span><h2 class="title">${f.t}</h2><p>${f.x}</p>
+   <details class="fold"><summary><b>How it would work</b></summary><ol>${f.st.map(x=>`<li>${x}</li>`).join("")}</ol></details></section>
+  ${F.length>1?`<button class="link" data-shuffle>Show another fix</button>`:""}
+ </div>`,
+ `<button class="btn" data-keep>Keep mine</button><button class="btn main" data-usefix>Use this fix</button>`]},
+
+()=>[`<div class="head">${BACK}<h1 tabindex="-1">The BUILD brief</h1><p class="sub">This is what we will ask for. Tap any part to change it.</p></div>
+ <div class="group">${BRIEF.map((l,i)=>`<label class="box row"><span class="letter" aria-hidden="true">${l[0]}</span><span class="head" style="gap:var(--s4)"><span class="sub"><b>${l[1]}</b> · ${l[2]}</span><textarea class="plain" data-b="${i}" rows="2" aria-label="${l[1]}: ${l[2]}">${esc(s.brief[i])}</textarea></span></label>`).join("")}</div>`,
+ `<button class="btn" data-copybrief>Copy</button><button class="btn main" data-make>Make it</button>`],
+
+()=>[`<div class="head">${BACK}<h1 tabindex="-1" id="mk">Making it</h1><p class="sub">Sample run. Nothing is sent anywhere yet.</p><p class="vh" role="status" id="live"></p></div>
+ <details class="box work" id="work" open><summary id="sum">Working…</summary>
+  <ol class="line">${STOPS.map((x,i)=>`<li class="stop" data-state="wait"><span class="dot">${i+1}</span><div><b>${x[0]}</b><div class="time">–</div></div></li>`).join("")}</ol></details>
+ <div class="group" id="result" hidden></div>`,
+ `<button class="btn" data-again>Go round again</button><button class="btn main" id="save" disabled>Working…</button>`]
+];
+
+let runId=0;
+function render(focus=true){
+  runId++;let view,foot;
+  if(s.err){view=`<div class="head">${BACK}<h1 tabindex="-1">${TITLES[s.screen]}</h1></div><div class="box check" role="alert"><b>That didn't work.</b><p>Nothing was lost. You can try again.</p></div>`;foot=`<button class="btn main" data-retry>Try again</button>`}
+  else if(s.busy){view=`<div class="head">${BACK}<h1 tabindex="-1">${TITLES[s.screen]}</h1></div><p class="wait lbl" role="status">Thinking…</p>`;foot=`<button class="btn main" disabled>One moment…</button>`}
+  else [view,foot]=V[s.screen]();
+  const el=$("view");el.innerHTML=view;el.style.animation="none";el.offsetWidth;el.style.animation="";
+  $("foot").innerHTML=foot;
+  const at=Math.min(s.screen,5);
+  $("steps").innerHTML=STEPS.map((t,i)=>{const n=i+1,part=n===1&&s.screen===1?[s.q+1,3]:n===5&&s.screen>=5?[s.screen-4,2]:null;
+    return n<at?`<li class="done"><button data-step="${n}" aria-label="Back to ${t}"><i>✓ </i>${t}</button></li>`
+      :n===at?`<li class="now" aria-current="step"${part?` style="--fill:${Math.round(part[0]/part[1]*100)}%"`:""}><span><i>${n} </i>${t}${part?`<small>${part[0]} of ${part[1]}</small>`:""}</span></li>`:`<li><span><i>${n} </i>${t}</span></li>`}).join("");
+  if(focus)el.querySelector("h1").focus({preventScroll:true});
+  scrollTo(0,0);
+}
+function think(){s.busy=true;s.err=false;render();const id=runId;setTimeout(()=>{if(id!==runId)return;s.busy=false;if(FAIL&&!s.failed){s.failed=true;s.err=true}render()},700)}
+function run(){const id=runId,stops=[...document.querySelectorAll(".stop")],fmt=ms=>(ms/1000).toFixed(1)+"s";let i=0,ts;
+  const start=()=>{stops[i].dataset.state="live";$("live").textContent=STOPS[i][0];ts=performance.now()};start();
+  const iv=setInterval(()=>{if(id!==runId)return clearInterval(iv);
+    const el=performance.now()-ts;stops[i].querySelector(".time").textContent=fmt(Math.min(el,STOPS[i][1]));
+    if(el<STOPS[i][1])return;
+    stops[i].dataset.state="done";stops[i].querySelector(".dot").textContent="✓";i++;
+    if(i<stops.length)return start();
+    clearInterval(iv);const total=fmt(STOPS.reduce((n,x)=>n+x[1],0));
+    $("sum").textContent=`Done in ${total}`;$("live").textContent=`Done in ${total}`;$("work").open=false;$("work").classList.add("done");$("mk").textContent="Here it is";result(true)},100)}
+function result(first){const p=picked(),c=chosen(),b=[c.t,c.x,c.st],T=[["pic","Picture"],["sheet","Sheet"]];
+  const pic=s.photo?`<img src="${s.photo}" alt="Your photo">`:PIC,cap=s.photo?"Your photo. The real tool will draw the idea into it.":"Sample drawing. The real tool will make this picture.";
+  const P={
+   pic:`<figure class="pic ${first?"reveal":""}">${pic}<figcaption class="sub">${cap}</figcaption></figure><div class="head"><h2 class="title">${b[0]}</h2><p>${b[1]}</p></div>`,
+   sheet:`<article class="box paper"><p class="lbl">Space Ideas · Idea sheet · ${esc(s.kind)} · ${firm()} · Sample</p><div class="head"><h2 class="title">${b[0]}</h2><p>${b[1]}</p></div><figure class="pic">${pic}</figure>
+    ${s.use?`<p class="sub">Started from: ${esc(p.t)}</p><div class="head"><h2>How it would work</h2><ol>${b[2].map(x=>`<li>${x}</li>`).join("")}</ol></div>`:""}
+    <div class="head"><h2>Fact or guess?</h2>${claims(p)}</div>
+    <p class="sub">Is it new? ${p.nw[0]}. ${p.nw[1]}<br>Would it suit ${firm()}? ${p.firm[0]}. ${p.firm[1]}</p>
+    <div class="head"><h2>What we asked for</h2>${BRIEF.map((l,i)=>`<p class="sub"><b>${l[1]}.</b> ${esc(s.brief[i])}</p>`).join("")}</div></article>`};
+  const B={pic:["savepic","Save picture"],sheet:["print","Save sheet"]}[s.tab];
+  $("result").hidden=false;$("result").innerHTML=`<div class="grid2 tabs" role="group" aria-label="What you get">${T.map(x=>`<button class="chip" data-tab="${x[0]}" aria-pressed="${s.tab===x[0]}">${x[1]}</button>`).join("")}</div>${P[s.tab]}`;
+  const sv=$("save");sv.disabled=false;sv.textContent=B[1];delete sv.dataset.savepic;delete sv.dataset.print;sv.dataset[B[0]]="1"}
+const ideaList=(m,r)=>`<li>${IDEAS[m][r].n.t}</li><li>${IDEAS[m][r].w.t}</li>`;
+function dialog(html){$("dlg").innerHTML=`<div class="group">${html}<form method="dialog" class="group"><button class="btn main">Close</button></form></div>`;$("dlg").showModal()}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset,nav=()=>{s.busy=false;s.err=false};
+  if("toggleLook" in d)return setLook(document.documentElement.dataset.look==="blue"?"paper":"blue");
+  if("home" in d){nav();s.screen=0;s.q=0;return render()}
+  if(d.step){nav();s.screen=+d.step;if(s.screen===1)s.q=0;return render()}
+  if("back" in d){nav();if(s.screen===1&&s.q>0)s.q--;else{s.screen--;if(s.screen===1)s.q=QUESTIONS.length-1}return render()}
+  if("retry" in d)return think();
+  if(d.firm){s.firm=+d.firm;return render(false)}
+  if("begin" in d){s.screen=1;s.q=0;return render()}
+  if(d.ans){const a=s.answers[s.q],i=a.indexOf(d.ans);i<0?a.push(d.ans):a.splice(i,1);b.setAttribute("aria-pressed",i<0);return}
+  if("next" in d){if(s.q<QUESTIONS.length-1){s.q++;return render()}s.screen=2;return think()}
+  if(d.method){s.method=d.method;return render(false)}
+  if(d.pick){s.pick=[s.method,cur(s.method),d.pick];s.own="";return render(false)}
+  if(d.pickold){const [m,r,k]=d.pickold.split(",");s.method=m;s.round[m]=+r;s.pick=[m,+r,k];s.own="";$("dlg").close();return render(false)}
+  if("more" in d){s.round[s.method]++;return think()}
+  if("check" in d){s.screen=3;return think()}
+  if("better" in d){s.screen=4;s.fix=0;s.chose=false;return think()}
+  if("shuffle" in d){s.fix++;return render(false)}
+  if("usefix" in d||"keep" in d){s.use="usefix" in d;s.chose=true;buildBrief();s.screen=5;return render()}
+  if("sofar" in d)return dialog(`<h2 class="title">So far</h2><dl class="sofar">${sofarRows().map(x=>`<div><dt class="lbl">${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join("")}</dl><button class="btn" data-log>Copy the run log</button>`);
+  if("again" in d){s.round[s.method]++;s.pick=null;s.screen=2;return think()}
+  if("log" in d)return copy(log(),b);
+  if("brief" in d){buildBrief();s.screen=5;return render()}
+  if("copybrief" in d)return copy(BRIEF.map((l,i)=>`${l[1]} (${l[2]})\n${s.brief[i]}`).join("\n\n"),b);
+  if("make" in d){s.screen=6;s.tab="pic";render();return run()}
+  if(d.tab){s.tab=d.tab;return result()}
+  if("print" in d){try{print()}catch(e){b.textContent="Could not print"}return}
+  if("savepic" in d){try{let url=s.photo,name="space-ideas-photo";
+    if(!url){const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim();
+      const svg=PIC.replace(/var\((--[\w-]+)\)/g,(m,n)=>v(n)).replace(/currentColor/g,v("--ink")).replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
+      url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));name="space-ideas-sample.svg"}
+    const a=document.createElement("a");a.href=url;a.download=name;a.click()}catch(e){b.textContent="Could not save"}return}
+  if("history" in d){const r0=[s.method,cur(s.method)].join();
+    return dialog(`<h2 class="title">Earlier ideas</h2><ul class="hist">${s.seen.filter(x=>x.join()!==r0).map(([m,r])=>["n","w"].map(k=>`<li><button class="chip" data-pickold="${m},${r},${k}"><span><span class="lbl">${MNAME[m]} · ${k==="n"?"Normal":"Wild"}</span><br>${IDEAS[m][r][k].t}</span></button></li>`).join("")).join("")}</ul>`)}
+  if("compare" in d)return dialog(`<div class="head"><h2 class="title">Same question, three ways</h2><p class="sub">Sample only. For the report.</p></div>
+    <div class="cmp"><div><b>Change it</b><ul>${ideaList("change",cur("change"))}</ul></div><div><b>Fix a conflict</b><ul>${ideaList("conflict",cur("conflict"))}</ul></div><div><b>Plain AI</b><ul>${PLAIN.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>`);
+});
+document.addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.b)s.brief[+t.dataset.b]=t.value;
+  if(t.id==="typed")s.typed[s.q]=t.value;
+  if(t.id==="own"){s.own=t.value;s.pick=s.own.trim()?"own":null;$("check").disabled=!s.pick;document.querySelectorAll(".idea").forEach(i=>i.setAttribute("aria-pressed","false"))}
+  if(t.id==="file"&&t.files[0]){s.photo=URL.createObjectURL(t.files[0]);render(false)}
+});
+function setLook(l){
+  document.documentElement.dataset.look=l;
+  $("look").innerHTML=`<span class="sw" data-for="${l==="blue"?"paper":"blue"}"></span>Look`;
+  $("look").setAttribute("aria-label","Switch look. Now "+(l==="blue"?"Blueprint":"Paper"));
+  try{localStorage.setItem("look2",l)}catch(e){}
+}
+let saved="paper";try{saved=localStorage.getItem("look2")||"paper"}catch(e){}
+setLook(saved==="blue"?"blue":"paper");
+render(false);
+</script>
+</body>
+</html>
